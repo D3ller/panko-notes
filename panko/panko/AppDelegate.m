@@ -12,14 +12,12 @@
 
 @interface AppDelegate ()
 
-@property (strong) NSMutableArray<PankoFloating *> *window;
+@property (nonatomic, strong) PankoFloating *window;
 @end
 
 @implementation AppDelegate
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
-    _window = [[NSMutableArray alloc] init];
-    
     NSApp.mainMenu = [PankoMenu menu];
     [self openNewNote:nil];
 
@@ -37,9 +35,11 @@
 }
 
 - (void)openNewNote:(id)sender {
-    PankoFloating *panel = [PankoFloating new];
-    [_window addObject:panel];
-    [panel makeKeyAndOrderFront:nil];
+    if(_window == nil) {
+        _window = [PankoFloating new];
+    }
+    [_window createNewNote];
+    [_window makeKeyAndOrderFront:nil];
 }
 
 
