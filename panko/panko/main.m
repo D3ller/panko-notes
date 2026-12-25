@@ -2,7 +2,7 @@
 //  main.m
 //  panko
 //
-//  Created by Corentin on 24/12/2026.
+//  Created by d3ller on 24/12/2026.
 //
 
 #import "AppDelegate.h"

@@ -2,7 +2,7 @@
 //  PankoApp.h
 //  panko
 //
-//  Created by Corentin on 25/12/2026.
+//  Created by d3ller on 25/12/2026.
 //
 
 #import <Foundation/Foundation.h>
