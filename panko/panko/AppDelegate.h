@@ -9,6 +9,7 @@
 
 @interface AppDelegate : NSObject <NSApplicationDelegate>
 
+- (void)openNewNote:(id)sender;
 
 @end
 

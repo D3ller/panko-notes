@@ -6,19 +6,23 @@
 //
 
 #import "AppDelegate.h"
-#import "src/PankoFloating.h"
+
+#import "PankoFloating.h"
+#import "PankoMenu.h"
 
 @interface AppDelegate ()
 
-@property (strong) PankoFloating *window;
+@property (strong) NSMutableArray<PankoFloating *> *window;
 @end
 
 @implementation AppDelegate
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
-    _window = [[PankoFloating alloc] init];
+    _window = [[NSMutableArray alloc] init];
+    
+    NSApp.mainMenu = [PankoMenu menu];
+    [self openNewNote:nil];
 
-    [_window makeKeyAndOrderFront:nil];
     [NSApp activate];
 }
 
@@ -30,6 +34,12 @@
 
 - (BOOL)applicationSupportsSecureRestorableState:(NSApplication *)app {
     return YES;
+}
+
+- (void)openNewNote:(id)sender {
+    PankoFloating *panel = [PankoFloating new];
+    [_window addObject:panel];
+    [panel makeKeyAndOrderFront:nil];
 }
 
 
