@@ -4,6 +4,8 @@
 
 A small floating notes window for macOS, written in Objective-C with AppKit.
 
+![Panko floating window with a note](./assets/screenshot.png)
+
 ## Requirements
 
 - macOS 26.6 or later
