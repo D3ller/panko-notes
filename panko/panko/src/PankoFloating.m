@@ -112,13 +112,13 @@
         buttonWithImage:[NSImage imageWithSystemSymbolName:@"command"
                                   accessibilityDescription:@"Action"]
                  target:self
-                 action:nil];
+                 action:@selector(openCommandMenu:)];
     PankoButton *browseButton = [PankoButton
         buttonWithImage:
             [NSImage imageWithSystemSymbolName:@"square.stack.3d.down.right"
                       accessibilityDescription:@"Browse Notes"]
                  target:self
-                 action:nil];
+                 action:@selector(openBrowseMenu:)];
     PankoButton *createNowButton = [PankoButton
         buttonWithImage:[NSImage imageWithSystemSymbolName:@"plus"
                                   accessibilityDescription:@"Create a new note"]
@@ -195,6 +195,90 @@
         return YES;
     }
     return NO;
+}
+
+#pragma mark - Menus
+
+- (void)openCommandMenu:(NSButton *)sender {
+    NSMenu *menu = [NSMenu new];
+    [menu addItemWithTitle:@"Create new note"
+                    action:@selector(createNewNote)
+             keyEquivalent:@"n"]
+        .target = self;
+    NSMenuItem *duplicateItem = [menu addItemWithTitle:@"Duplicate"
+                                                action:@selector(duplicateNote:)
+                                         keyEquivalent:@"d"];
+    duplicateItem.target = self;
+    duplicateItem.representedObject = @(self.currentNoteId);
+    [menu addItemWithTitle:@"Pin" action:nil keyEquivalent:@"p"];
+    [menu addItem:[NSMenuItem separatorItem]];
+
+    CGFloat y = sender.isFlipped ? NSMaxY(sender.bounds) + PANKO_SUB_MENU_Y
+                                 : -PANKO_SUB_MENU_Y;
+    [menu popUpMenuPositioningItem:nil
+                        atLocation:NSMakePoint(0, y)
+                            inView:sender];
+}
+
+- (void)openBrowseMenu:(NSButton *)sender {
+    NSMenu *menu = [NSMenu new];
+
+    NSArray<PankoNote *> *notes = [[PankoDatabase sharedDatabase] fetchNotes];
+    NSPredicate *predicate = [NSPredicate
+        predicateWithFormat:@"title.length > 0 OR body.length > 0"];
+    NSArray<PankoNote *> *filteredNotes =
+        [notes filteredArrayUsingPredicate:predicate];
+
+    for (PankoNote *note in filteredNotes) {
+        NSString *title = note.title.length > 0 ? note.title : @"Untitled";
+        if (title.length > 8) {
+            title = [title substringToIndex:8];
+        }
+
+        NSMenuItem *item = [menu addItemWithTitle:title
+                                           action:@selector(openNoteById:)
+                                    keyEquivalent:@""];
+        item.target = self;
+        item.representedObject = note;
+    }
+
+    CGFloat y = sender.isFlipped ? NSMaxY(sender.bounds) + PANKO_SUB_MENU_Y
+                                 : -PANKO_SUB_MENU_Y;
+    [menu popUpMenuPositioningItem:nil
+                        atLocation:NSMakePoint(0, y)
+                            inView:sender];
+}
+
+- (BOOL)openNoteById:(NSMenuItem *)sender {
+    PankoNote *senderNote = sender.representedObject;
+    if (senderNote.id == self.currentNoteId)
+        return NO;
+    PankoNote *newNote =
+        [[PankoDatabase sharedDatabase] getNoteById:senderNote.id];
+
+    if (newNote != nil) {
+        [self openNote:newNote];
+        return YES;
+    }
+
+    return NO;
+}
+
+- (void)duplicateNote:(NSMenuItem *)sender {
+    [self saveNote];
+
+    if (self.currentNoteId == 0)
+        return;
+
+    int64_t duplicateNoteId =
+        [[PankoDatabase sharedDatabase] duplicateNote:self.currentNoteId];
+    if (duplicateNoteId == 0)
+        return;
+    PankoNote *note =
+        [[PankoDatabase sharedDatabase] getNoteById:duplicateNoteId];
+    if (note != nil) {
+        [self openNote:note];
+    }
 }
 
 #pragma mark - Delegates
