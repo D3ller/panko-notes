@@ -7,6 +7,8 @@
 
 #import "PankoTheme.h"
 
+#import "PankoDatabase.h"
+
 #import "PankoButton.h"
 #import "PankoFloating.h"
 #import "PankoTextArea.h"
@@ -14,10 +16,13 @@
 
 #import "NSString+NSExtendedString.h"
 
-@interface PankoFloating () <NSTextFieldDelegate>
+@interface PankoFloating () <NSTextFieldDelegate, NSTextViewDelegate>
 
 @property(nonatomic, weak) PankoTextField *textField;
 @property(nonatomic, weak) PankoTextArea *textArea;
+@property(nonatomic, assign) int64_t currentNoteId;
+
+- (void)resetField;
 
 @end
 
@@ -139,18 +144,65 @@
 #pragma mark - Notes
 
 - (void)createNewNote {
-    // we not gonna recreate a note if this note is void
-    if ([[self.textField.stringValue removeWhiteSpace] isEqualToString:@""] &&
-        [[self.textArea.string removeWhiteSpace] isEqualToString:@""]) {
-        // send alert
-        return;
-    }
-    self.textField.stringValue = @"";
-    self.textArea.string = @"";
+    [self saveNote];
+    [self resetField];
     [self makeFirstResponder:self.textField];
 }
 
+- (void)openNote:(PankoNote *)note {
+    [self saveNote];
+    self.currentNoteId = note.id;
+    self.textField.stringValue = note.title;
+    self.textArea.string = note.body;
+    [self.textArea.undoManager removeAllActions];
+}
+
+- (void)saveNote {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self
+                                             selector:@selector(autosave)
+                                               object:nil];
+    NSUInteger currentNoteId = self.currentNoteId;
+    NSString *title = self.textField.stringValue;
+    NSString *body = self.textArea.string;
+
+    if ([self isNoteVoid]) {
+        [[PankoDatabase sharedDatabase] deleteNoteById:currentNoteId];
+        self.currentNoteId = 0;
+        return;
+    }
+
+    if (currentNoteId == 0) {
+        self.currentNoteId =
+            [[PankoDatabase sharedDatabase] createNewNote:title body:body];
+    } else {
+
+        [[PankoDatabase sharedDatabase] updateNoteById:currentNoteId
+                                                 title:title
+                                                  body:body];
+    }
+}
+
+- (void)resetField {
+    self.currentNoteId = 0;
+    self.textField.stringValue = @"";
+    self.textArea.string = @"";
+    [self.textArea.undoManager removeAllActions];
+}
+
+- (BOOL)isNoteVoid {
+    if ([[self.textField.stringValue removeWhiteSpace] isEqualToString:@""] &&
+        [[self.textArea.string removeWhiteSpace] isEqualToString:@""]) {
+        return YES;
+    }
+    return NO;
+}
+
 #pragma mark - Delegates
+
+- (BOOL)windowShouldClose:(NSWindow *)sender {
+    [self saveNote];
+    return YES;
+}
 
 - (BOOL)control:(NSControl *)control
                textView:(NSTextView *)textView
@@ -164,6 +216,27 @@
     }
     NSLog(@"%@", NSStringFromSelector(commandSelector));
     return NO;
+}
+
+- (void)scheduleSave {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self
+                                             selector:@selector(autosave)
+                                               object:nil];
+    [self performSelector:@selector(autosave) withObject:nil afterDelay:0.5];
+}
+
+- (void)autosave {
+    if ([self isNoteVoid])
+        return;
+    [self saveNote];
+}
+
+- (void)controlTextDidChange:(NSNotification *)notification {
+    [self scheduleSave];
+}
+
+- (void)textDidChange:(NSNotification *)notification {
+    [self scheduleSave];
 }
 
 @end

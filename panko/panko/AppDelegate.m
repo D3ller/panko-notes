@@ -9,6 +9,7 @@
 
 #import "PankoFloating.h"
 #import "PankoMenu.h"
+#import "PankoDatabase.h"
 
 @interface AppDelegate ()
 
@@ -17,22 +18,30 @@
 
 @implementation AppDelegate
 
+#pragma mark - App lifecycle
+
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
     NSApp.mainMenu = [PankoMenu menu];
-    [self openNewNote:nil];
-
     [NSApp activate];
-}
 
+    PankoDatabase *database = [PankoDatabase sharedDatabase];
+    if (database == nil) {
+        return; // the database shows its alert, then quits the app
+    }
+
+    PankoNote *note = [database getLastNote];
+    note != nil ? [self openLastNote:note] : [self openNewNote:nil];
+}
 
 - (void)applicationWillTerminate:(NSNotification *)aNotification {
-    // Insert code here to tear down your application
+    [_window saveNote];
 }
-
 
 - (BOOL)applicationSupportsSecureRestorableState:(NSApplication *)app {
     return YES;
 }
+
+#pragma mark - Notes
 
 - (void)openNewNote:(id)sender {
     if(_window == nil) {
@@ -42,5 +51,12 @@
     [_window makeKeyAndOrderFront:nil];
 }
 
+- (void)openLastNote:(PankoNote *)note {
+    if(_window == nil) {
+        _window = [PankoFloating new];
+    }
+    [_window openNote:note];
+    [_window makeKeyAndOrderFront:nil];
+}
 
 @end
