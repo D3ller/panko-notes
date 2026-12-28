@@ -2,7 +2,7 @@
 //  PankoTextArea.h
 //  Panko
 //
-//  Created by Corentin on 26/12/2026.
+//  Created by d3ller on 26/12/2026.
 //
 
 #import <Cocoa/Cocoa.h>
