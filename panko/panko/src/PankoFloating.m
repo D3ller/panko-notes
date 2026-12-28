@@ -46,6 +46,7 @@
         self.releasedWhenClosed = NO;
 
         [self standardWindowButton:NSWindowZoomButton].hidden = YES;
+        [self standardWindowButton:NSWindowMiniaturizeButton].hidden = YES;
         [self center];
 
         self.contentMinSize = NSMakeSize(300, 250);
