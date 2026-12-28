@@ -13,6 +13,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (NSString *)appName;
 + (NSString *)shortAppName;
++ (NSURL *)databaseURL;
++ (NSString *)githubURL;
 
 @end
 
