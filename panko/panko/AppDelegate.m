@@ -33,6 +33,15 @@
     note != nil ? [self openLastNote:note] : [self openNewNote:nil];
 }
 
+- (BOOL)applicationShouldHandleReopen:(NSApplication *)sender hasVisibleWindows:(BOOL)hasVisibleWindows {
+    if(self.window.isVisible) {
+        [_window makeKeyAndOrderFront:nil];
+    } else {
+        [self openNewNote:nil];
+    }
+    return NO;
+}
+
 - (void)applicationWillTerminate:(NSNotification *)aNotification {
     [_window saveNote];
 }
