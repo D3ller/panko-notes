@@ -4,10 +4,11 @@
 //
 //  Created by d3ller on 25/12/2026.
 //
+#import <AppKit/AppKit.h>
 
 #import "PankoMenu.h"
-#import <AppKit/AppKit.h>
 #import "PankoApp.h"
+
 #import "AppDelegate.h"
 
 @implementation PankoMenu
@@ -23,10 +24,10 @@
 
     [fileMenu addItemWithTitle:@"New note" action:@selector(openNewNote:) keyEquivalent:@"n"];
 
-    [editMenu addItemWithTitle:@"Undo" action:@selector(undo:) keyEquivalent:@"Z"];
+    [editMenu addItemWithTitle:@"Undo" action:@selector(undo:) keyEquivalent:@"z"];
     [editMenu addItemWithTitle:@"Redo"
                         action:@selector(redo:)
-                 keyEquivalent:@"z"];
+                 keyEquivalent:@"Z"];
 
     [editMenu addItem:[NSMenuItem separatorItem]];
 
