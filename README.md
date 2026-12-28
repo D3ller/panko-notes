@@ -4,17 +4,6 @@
 
 A small floating notes window for macOS, written in Objective-C with AppKit.
 
-> [!WARNING]
-> Panko is in early development and doesn't save anything yet. Your text is gone when you quit.
-
-## What works
-
-- One dark window that stays above your other windows
-- A title and a text area to write in
-- `Cmd+N` brings the window back after you close it
-
-The command and browse buttons in the title bar don't do anything yet.
-
 ## Requirements
 
 - macOS 26.6 or later
@@ -23,7 +12,7 @@ The command and browse buttons in the title bar don't do anything yet.
 ## Build
 
 ```bash
-git clone https://git.d3ller.moe/d3ller/panko-notes.git
+git clone https://github.com/D3ller/panko-notes.git
 cd panko-notes
 xcodebuild -project panko/panko.xcodeproj -scheme Panko -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY=- build
 open build/Build/Products/Release/Panko.app
